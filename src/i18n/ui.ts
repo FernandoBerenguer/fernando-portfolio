@@ -85,7 +85,7 @@ export const ui = {
 
     'contact.email':    'Email',
     'contact.linkedin': 'LinkedIn',
-    'contact.kicker':   'Hablemos',
+    'contact.kicker':   'Conectemos',
     'contact.lead':     'Si quieres conectar o intercambiar ideas, escríbeme.',
     'contact.cta.email':    'Enviar un email',
     'contact.cta.linkedin': 'Conectar en LinkedIn',
@@ -183,7 +183,7 @@ export const ui = {
 
     'contact.email':    'Email',
     'contact.linkedin': 'LinkedIn',
-    'contact.kicker':   "Let's talk",
+    'contact.kicker':   "Let's connect",
     'contact.lead':     'If you would like to connect or exchange ideas, get in touch.',
     'contact.cta.email':    'Send an email',
     'contact.cta.linkedin': 'Connect on LinkedIn',
