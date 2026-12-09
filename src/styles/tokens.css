@@ -1,13 +1,20 @@
 :root {
   /* Tema oscuro (default) */
-  --color-bg:         #0d0d0d;
-  --color-surface:    #161616;
-  --color-border:     #2a2a2a;
-  --color-text:       #e8e8e8;
-  --color-text-muted: #888888;
-  /* TODO: Fernando confirma el valor; debe cumplir WCAG AA (4.5:1) sobre --color-bg */
-  --color-accent:     #6ee7b7;
+  --color-bg:         #0b0f0d;
+  --color-bg-alt:     #0f1512;
+  --color-surface:    #141b18;
+  --color-border:     rgb(255 255 255 / 0.08);
+  --color-text:       #f0f4f2;
+  --color-text-muted: #aab5af;
+  --color-text-faint: #8a958f;
+  /* Acento verde. Contraste sobre --color-bg ≈ 10:1 (AA) */
+  --color-accent:     #6fd3a8;
+  --color-accent-2:   #9be3c4;
   --color-accent-dim: #2d6a54;
+  --color-accent-soft: rgb(111 211 168 / 0.13);
+  --color-on-accent:  #0b0f0d;
+  /* Indicador de estado (punto rojo del hero) */
+  --color-status:     #f87171;
 
   --font-body: 'Inter Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
@@ -33,6 +40,7 @@
 
   --radius-sm:   4px;
   --radius-md:   8px;
+  --radius-lg:   20px;
   --radius-full: 9999px;
 
   --lh-tight: 1.1;
@@ -41,8 +49,10 @@
 
   --text-4xl: 3.5rem;
 
-  --nav-height:      64px;
-  --container-width: 760px;
+  --nav-height:      72px;
+  --container-width: 1180px;
+  --container-pad:   clamp(1rem, 4vw, 2rem);
+  --section-pad:     clamp(4rem, 9vw, 7rem);
 
   --tracking-wide: 0.08em;
 
@@ -50,15 +60,25 @@
 
   --transition-theme: background-color 200ms ease, color 200ms ease,
                       border-color 200ms ease;
+
+  color-scheme: dark;
 }
 
 [data-theme="light"] {
-  --color-bg:         #fafaf9;
-  --color-surface:    #f0efed;
-  --color-border:     #d4d4d0;
-  --color-text:       #1a1a1a;
-  --color-text-muted: #6b6b6b;
-  /* TODO: Fernando confirma el valor; debe cumplir WCAG AA (4.5:1) sobre #fafaf9 */
-  --color-accent:     #0f766e;
-  --color-accent-dim: #ccfbf1;
+  --color-bg:         #ffffff;
+  --color-bg-alt:     #f6f8f7;
+  --color-surface:    #ffffff;
+  --color-border:     #e4e9e6;
+  --color-text:       #14121c;
+  --color-text-muted: #555264;
+  --color-text-faint: #6b6879;
+  /* Acento verde. Contraste sobre #ffffff ≈ 6.4:1 (AA) */
+  --color-accent:     #2d6a54;
+  --color-accent-2:   #3f8a6d;
+  --color-accent-dim: #dcefe7;
+  --color-accent-soft: color-mix(in srgb, #2d6a54 9%, transparent);
+  --color-on-accent:  #ffffff;
+  --color-status:     #c62828;
+
+  color-scheme: light;
 }

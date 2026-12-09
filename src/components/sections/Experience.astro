@@ -1,6 +1,8 @@
 ---
 import { useTranslations } from '../../i18n/utils';
 import type { Locale } from '../../i18n/ui';
+import { getExperience } from '../../content/experience';
+import ExperienceTabs from '../islands/ExperienceTabs';
 
 interface Props {
   locale: Locale;
@@ -8,148 +10,251 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = useTranslations(locale);
-
-const entries = [
-  {
-    company: 'Conversia — Signo',
-    role: 'Senior Backend Developer',
-    period: t('exp.1.period'),
-    stack: ['C#', '.NET 8', 'Azure Service Bus', 'CQRS', 'Microservices'],
-    desc: t('exp.1.desc'),
-  },
-  {
-    company: 'UST — Viajes El Corte Inglés',
-    role: 'Senior Backend Developer',
-    period: t('exp.2.period'),
-    stack: ['C#', '.NET 8', 'MongoDB', 'Hangfire', 'Clean Architecture', 'Microservices'],
-    desc: t('exp.2.desc'),
-  },
-  {
-    company: 'Grupo Solutio — OTT (LaLigaTech / Sportian)',
-    role: 'Backend Developer',
-    period: t('exp.3.period'),
-    stack: ['C#', '.NET 6→8', 'SQL Server', 'Cosmos DB', 'Redis', 'Azure Service Bus', 'CQRS'],
-    desc: t('exp.3.desc'),
-  },
-  {
-    company: 'Deloitte — Trade Promotion Optimization',
-    role: 'Backend Developer',
-    period: t('exp.4.period'),
-    stack: ['C#', '.NET', 'Azure Functions', 'ML integration (Python)'],
-    desc: t('exp.4.desc'),
-  },
-  {
-    company: 'Everis — IDB / BID',
-    role: 'Backend Developer',
-    period: t('exp.5.period'),
-    stack: ['C#', '.NET Core 3.1', 'SQL Server', 'Razor', 'JavaScript', 'TDD / DDD'],
-    desc: t('exp.5.desc'),
-  },
-  {
-    company: 'Everis — CHAFEA (European Commission)',
-    role: 'Backend Developer',
-    period: t('exp.6.period'),
-    stack: ['C#', '.NET', 'AWS Lambda', 'DynamoDB'],
-    desc: t('exp.6.desc'),
-  },
-];
+const entries = getExperience(locale);
 ---
 
-<section id="experience" class="section fade-in">
+<section id="experience" class="section">
   <div class="container">
-    <h2 class="section-title">{t('placeholder.experience.heading')}</h2>
-    <div class="timeline">
-      {entries.map((entry) => (
-        <div class="timeline-item">
-          <div class="timeline-marker" aria-hidden="true"></div>
-          <div class="timeline-card">
-            <div class="timeline-header">
-              <span class="timeline-company">{entry.company}</span>
-              <span class="timeline-period">{entry.period}</span>
-            </div>
-            <h3 class="timeline-role">{entry.role}</h3>
-            <p class="timeline-desc">{entry.desc}</p>
-            <ul class="chip-list" role="list">
-              {entry.stack.map((tech) => (
-                <li class="chip">{tech}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      ))}
+    <header class="section-head fade-in">
+      <span class="kicker">{t('exp.kicker')}</span>
+      <h2 class="section-title">{t('placeholder.experience.heading')}</h2>
+    </header>
+
+    <div class="fade-in" style="--i: 1">
+      <ExperienceTabs client:visible entries={entries} label={t('exp.tablist')} />
     </div>
+
+    <!-- Sin JavaScript las pestañas no funcionan: se ofrece el contenido completo como lista. -->
+    <noscript>
+      <ol class="exp-static" role="list">
+        {entries.map((e) => (
+          <li>
+            <h3>{e.role} · {e.company} · {e.project}</h3>
+            <p class="exp-static-period">{e.period}</p>
+            {e.summary && <p>{e.summary}</p>}
+            <ul>
+              {e.bullets.map((b) => <li>{b}</li>)}
+            </ul>
+            <p class="exp-static-stack">{e.stack.join(' · ')}</p>
+          </li>
+        ))}
+      </ol>
+    </noscript>
   </div>
 </section>
 
-<style>
-  .timeline-item {
+<style is:global>
+  .exp {
+    display: grid;
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+
+  /* Listado de pestañas con "píldora" deslizante */
+  .exp-tabs {
     position: relative;
-    padding-left: 30px;
-    padding-bottom: var(--space-xl);
-  }
-
-  .timeline-item:last-child {
-    padding-bottom: 0;
-  }
-
-  /* Line segment from current marker center to next marker center */
-  .timeline-item:not(:last-child)::before {
-    content: '';
-    position: absolute;
-    left: 6px;
-    top: 12px;
-    height: 100%;
-    width: 2px;
-    background: var(--color-border);
-  }
-
-  .timeline-marker {
-    position: absolute;
-    left: 0;
-    top: 5px;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    border: 2px solid var(--color-accent);
-    background: var(--color-bg);
-  }
-
-  .timeline-card {
     display: flex;
     flex-direction: column;
-    gap: var(--space-sm);
+    gap: 4px;
   }
 
-  .timeline-header {
+  .exp-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    border-radius: var(--radius-md);
+    background: var(--color-accent-soft);
+    border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .exp.is-ready .exp-pill {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .exp.is-ready .exp-pill {
+      transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1),
+        width 300ms cubic-bezier(0.4, 0, 0.2, 1),
+        height 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  }
+
+  /* Antes de hidratar, la pestaña activa ya se distingue */
+  .exp:not(.is-ready) .exp-tab[aria-selected='true'] {
+    background: var(--color-accent-soft);
+  }
+
+  .exp-tab {
+    position: relative;
+    z-index: 1;
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: var(--space-xs);
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-text-muted);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: color 150ms ease;
   }
 
-  .timeline-company {
-    font-size: var(--text-lg);
+  .exp-tab:hover {
+    color: var(--color-text);
+  }
+
+  .exp-tab[aria-selected='true'] {
+    color: var(--color-text);
+  }
+
+  .exp-tab-company {
     font-weight: var(--font-weight-bold);
     color: var(--color-text);
   }
 
-  .timeline-period {
+  .exp-tab-project {
     font-size: var(--text-sm);
+  }
+
+  .exp-tab-period {
     font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-text-faint);
+  }
+
+  .exp-tab[aria-selected='true'] .exp-tab-period {
+    color: var(--color-accent);
+  }
+
+  /* Panel */
+  .exp-panel {
+    padding: var(--space-lg);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .exp-panel[hidden] {
+    display: none;
+  }
+
+  .exp-panel-head {
+    margin-bottom: var(--space-md);
+  }
+
+  .exp-role {
+    font-size: var(--text-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-accent);
+  }
+
+  .exp-company {
+    margin-top: 4px;
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text);
+  }
+
+  .exp-period {
+    margin-top: 2px;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
     color: var(--color-text-muted);
   }
 
-  .timeline-role {
-    font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-accent);
-    margin: 0;
+  .exp-summary {
+    margin-bottom: var(--space-md);
+    line-height: var(--lh-body);
+    color: var(--color-text-muted);
   }
 
-  .timeline-desc {
+  .exp-bullets {
+    list-style: none;
+    margin: 0 0 var(--space-md);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .exp-bullets li {
+    position: relative;
+    padding-left: 22px;
+    line-height: 1.65;
+    color: var(--color-text-muted);
+  }
+
+  .exp-bullets li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.7em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+
+  /* Tablet y móvil: pestañas en rejilla que envuelve, sin scroll horizontal */
+  @media (max-width: 859px) {
+    .exp {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .exp-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .exp-tab {
+      padding: 10px 12px;
+    }
+
+    .exp-panel {
+      padding: var(--space-md);
+    }
+  }
+
+  @media (min-width: 560px) and (max-width: 859px) {
+    .exp-tabs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Contenido sin JS */
+  .exp-static {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .exp-static h3 {
     font-size: var(--text-base);
-    line-height: var(--lh-body);
+    color: var(--color-accent);
+  }
+
+  .exp-static ul {
+    margin: var(--space-sm) 0;
+    padding-left: 1.25rem;
+    color: var(--color-text-muted);
+  }
+
+  .exp-static-period,
+  .exp-static-stack {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
     color: var(--color-text-muted);
   }
 </style>

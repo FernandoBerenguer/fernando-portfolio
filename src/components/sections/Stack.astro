@@ -9,67 +9,184 @@ interface Props {
 const { locale } = Astro.props;
 const t = useTranslations(locale);
 
-const categories = [
+// Un chip puede ser un texto fijo o un par [es, en] cuando se traduce.
+type Item = string | readonly [string, string];
+const label = (item: Item) => (typeof item === 'string' ? item : item[locale === 'es' ? 0 : 1]);
+
+// Capas de RESTYLING.md 8.4 más lo que ya figuraba en la web
+// (Razor, DynamoDB, AWS Lambda, Clean Architecture, CQRS, DDD, TDD, Microservices, Scrum, Git).
+const layers: { code: string; title: string; items: Item[] }[] = [
   {
-    label: t('stack.cat.lang'),
-    items: ['C#', '.NET (Core 3.1→8)', 'ASP.NET Core', 'Razor', 'JavaScript'],
+    code: 'APP',
+    title: t('stack.layer.app'),
+    items: [
+      'C#',
+      '.NET (Core 3.1→8)',
+      'ASP.NET Core',
+      'EF Core',
+      'Dapper',
+      'Wolverine (sagas)',
+      'Polly',
+      'Serilog',
+      'OpenAPI',
+      'Razor',
+    ],
   },
   {
-    label: t('stack.cat.db'),
-    items: ['SQL Server', 'MongoDB', 'Cosmos DB', 'DynamoDB', 'Redis'],
-  },
-  {
-    label: t('stack.cat.cloud'),
-    items: ['Azure Functions', 'Azure Service Bus', 'AWS Lambda'],
-  },
-  {
-    label: t('stack.cat.arch'),
+    code: 'ARQ',
+    title: t('stack.layer.arq'),
     items: ['Clean Architecture', 'CQRS', 'DDD', 'TDD', 'Microservices', 'Scrum'],
   },
   {
-    label: t('stack.cat.tools'),
-    items: ['Git', 'Hangfire'],
+    code: 'DB',
+    title: t('stack.layer.db'),
+    items: ['SQL Server / Azure SQL', 'Cosmos DB', 'MongoDB', 'DynamoDB', 'Redis', 'Blob Storage'],
+  },
+  {
+    code: 'MSG',
+    title: t('stack.layer.msg'),
+    items: [
+      'Azure Service Bus',
+      'Event Grid',
+      ['Patrón Outbox', 'Outbox pattern'],
+      'Claim Check',
+      'Sagas',
+      'Hangfire',
+    ],
+  },
+  {
+    code: 'CLD',
+    title: t('stack.layer.cld'),
+    items: [
+      'Azure Container Apps',
+      'API Management',
+      'Entra ID',
+      ['Identidades gestionadas', 'Managed identities'],
+      'Key Vault',
+      'Azure Functions',
+      'AWS Lambda',
+    ],
+  },
+  {
+    code: 'OBS',
+    title: t('stack.layer.obs'),
+    items: ['Application Insights', 'Grafana', 'OpenTelemetry', 'Prometheus'],
+  },
+  {
+    code: 'FE/QA',
+    title: t('stack.layer.feqa'),
+    items: ['React', 'TypeScript', 'JavaScript', 'Vite', 'Playwright', 'xUnit', 'Testcontainers', 'SonarQube'],
+  },
+  {
+    code: 'OPS',
+    title: t('stack.layer.ops'),
+    items: ['Azure DevOps (Boards, Pipelines)', 'Git', 'GitFlow', 'Conventional Commits', 'Docker'],
+  },
+  {
+    code: 'IA',
+    title: t('stack.layer.ia'),
+    items: [
+      'Claude Code',
+      'MCP (Model Context Protocol)',
+      ['AGENTS.md / CLAUDE.md como contexto de repo', 'AGENTS.md / CLAUDE.md as repo context'],
+    ],
   },
 ];
 ---
 
-<section id="stack" class="section fade-in">
+<section id="stack" class="section section--alt">
   <div class="container">
-    <h2 class="section-title">{t('placeholder.stack.heading')}</h2>
-    <div class="stack-grid">
-      {categories.map((cat) => (
-        <div class="stack-group">
-          <h3 class="stack-category">{cat.label}</h3>
-          <ul class="chip-list" role="list">
-            {cat.items.map((item) => (
-              <li class="chip">{item}</li>
-            ))}
-          </ul>
-        </div>
+    <header class="section-head fade-in">
+      <span class="kicker">{t('stack.kicker')}</span>
+      <h2 class="section-title">{t('placeholder.stack.heading')}</h2>
+      <p class="stack-note">{t('stack.note')}</p>
+    </header>
+
+    <ul class="layers" role="list">
+      {layers.map((layer, i) => (
+        <li class="fade-in" style={`--i: ${i % 3}`}>
+          <div class="layer-card">
+            <div class="layer-head">
+              <span class="layer-code" aria-hidden="true">{layer.code}</span>
+              <h3 class="layer-title">{layer.title}</h3>
+            </div>
+            <ul class="chip-list" role="list">
+              {layer.items.map((item) => (
+                <li class="chip">{label(item)}</li>
+              ))}
+            </ul>
+          </div>
+        </li>
       ))}
-    </div>
+    </ul>
   </div>
 </section>
 
 <style>
-  .stack-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: var(--space-lg);
-  }
-
-  .stack-group {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-  }
-
-  .stack-category {
+  .stack-note {
+    margin-top: var(--space-sm);
+    max-width: 62ch;
     font-size: var(--text-sm);
-    font-weight: var(--font-weight-bold);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-wide);
+    line-height: var(--lh-body);
     color: var(--color-text-muted);
+  }
+
+  .layers {
+    list-style: none;
     margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-md);
+  }
+
+  .layers > li {
+    display: flex;
+  }
+
+  .layer-card {
+    flex: 1;
+    padding: var(--space-lg);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .layer-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+  }
+
+  .layer-code {
+    flex-shrink: 0;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--color-accent-soft);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-accent);
+  }
+
+  .layer-title {
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+  }
+
+  @media (max-width: 1023px) {
+    .layers {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 639px) {
+    .layers {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

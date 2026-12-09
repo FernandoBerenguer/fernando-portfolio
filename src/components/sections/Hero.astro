@@ -51,6 +51,38 @@ for (let i = 0; i < N; i++) {
     degree[j]++;
   }
 }
+
+// Roles que se escriben solos (el primero es el texto estático sin JS)
+const roles = [
+  t('hero.roles.1'),
+  t('hero.roles.2'),
+  t('hero.roles.3'),
+  t('hero.roles.4'),
+  t('hero.roles.5'),
+  t('hero.roles.6'),
+];
+
+// Datos reales: en .NET desde 2018 y 6 etapas profesionales
+const SINCE_YEAR = 2018;
+const STAGES = 6;
+
+// Tecnologías de la cinta (nombres propios, sin traducir)
+const techs = [
+  'C#',
+  '.NET 8',
+  'Azure Container Apps',
+  'Service Bus',
+  'Event Grid',
+  'API Management',
+  'SQL Server',
+  'Cosmos DB',
+  'MongoDB',
+  'Redis',
+  'Hangfire',
+  'Docker',
+  'React',
+  'Grafana',
+];
 ---
 
 <section class="hero">
@@ -74,14 +106,48 @@ for (let i = 0; i < N; i++) {
     ))}
   </svg>
   <div class="hero-scrim" aria-hidden="true"></div>
-  <div class="container">
-    <span class="hero-label">{t('hero.label')}</span>
-    <h1 class="hero-name">{t('hero.name')}</h1>
-    <p class="hero-role">{t('hero.role')}</p>
-    <p class="hero-spec">{t('hero.spec')}</p>
-    <div class="hero-divider" aria-hidden="true"></div>
-    <p class="hero-tagline">{t('hero.tagline')}</p>
-    <a href="#contact" class="hero-cta">{t('hero.cta')}</a>
+
+  <div class="hero-body">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="hero-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          {t('hero.status')}
+        </p>
+        <span class="hero-label">{t('hero.label')}</span>
+        <h1 class="hero-name">{t('hero.name')}</h1>
+        <p class="hero-role">{t('hero.role')}</p>
+        <p class="hero-typing">
+          <span class="sr-only">{roles.join(', ')}</span>
+          <span class="typed" data-typed data-roles={JSON.stringify(roles)} aria-hidden="true">{roles[0]}</span>
+        </p>
+        <div class="hero-divider" aria-hidden="true"></div>
+        <p class="hero-tagline">{t('hero.tagline')}</p>
+        <a href="#contact" class="hero-cta">{t('hero.cta')}</a>
+      </div>
+
+      <aside class="hero-card" aria-label={t('hero.facts')}>
+        <div class="stat">
+          <span class="stat-value" data-count-from="2010" data-count-to={SINCE_YEAR}>{SINCE_YEAR}</span>
+          <span class="stat-label">{t('hero.stat.since')}</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" data-count-from="0" data-count-to={STAGES}>{STAGES}</span>
+          <span class="stat-label">{t('hero.stat.stages')}</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="ribbon" role="group" aria-label={t('hero.ribbon')}>
+    <div class="ribbon-track">
+      <ul class="ribbon-list" role="list">
+        {techs.map((tech) => <li class="chip">{tech}</li>)}
+      </ul>
+      <ul class="ribbon-list ribbon-dup" aria-hidden="true">
+        {techs.map((tech) => <li class="chip">{tech}</li>)}
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -91,8 +157,7 @@ for (let i = 0; i < N; i++) {
     overflow: hidden;
     min-height: calc(100svh - var(--nav-height));
     display: flex;
-    align-items: center;
-    padding-block: var(--space-2xl);
+    flex-direction: column;
     --hero-net-color: var(--color-accent);
   }
 
@@ -140,12 +205,67 @@ for (let i = 0; i < N; i++) {
     z-index: 1;
   }
 
-  /* Text floats above SVG and scrim */
-  .hero .container {
+  .hero-body {
     position: relative;
     z-index: 2;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding-block: var(--space-xl) var(--space-lg);
+  }
+
+  .hero-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.7fr);
+    gap: var(--space-xl);
+    align-items: center;
+  }
+
+  .hero-copy {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* Chip de estado */
+  .hero-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: var(--space-md);
+    padding: 6px 14px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-status) 10%, transparent);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text);
+  }
+
+  .status-dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-status);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .status-dot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--color-status);
+      animation: status-pulse 2s ease-out infinite;
+    }
+
+    @keyframes status-pulse {
+      from { transform: scale(1); opacity: 0.6; }
+      to   { transform: scale(2.8); opacity: 0; }
+    }
   }
 
   .hero-label {
@@ -158,7 +278,7 @@ for (let i = 0; i < N; i++) {
   }
 
   .hero-name {
-    font-size: clamp(2.25rem, 7vw, 3.5rem);
+    font-size: clamp(2.5rem, 6.5vw, 4.25rem);
     font-weight: var(--font-weight-bold);
     line-height: var(--lh-tight);
     color: var(--color-text);
@@ -170,14 +290,52 @@ for (let i = 0; i < N; i++) {
     font-weight: var(--font-weight-normal);
     line-height: var(--lh-snug);
     color: var(--color-text-muted);
-    margin: 0 0 4px;
+    margin: 0 0 6px;
   }
 
-  .hero-spec {
-    font-size: 0.9375rem;
-    font-weight: var(--font-weight-normal);
-    color: var(--color-text-muted);
-    margin: 0;
+  /* Roles que se escriben solos */
+  .hero-typing {
+    min-height: 1.6em;
+    font-family: var(--font-mono);
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-accent);
+  }
+
+  .typed::after {
+    content: '';
+    display: inline-block;
+    width: 2px;
+    height: 1.05em;
+    margin-left: 3px;
+    vertical-align: text-bottom;
+    background: currentColor;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .typed::after {
+      animation: caret 1s steps(1) infinite;
+    }
+
+    @keyframes caret {
+      50% { opacity: 0; }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .typed::after { display: none; }
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   .hero-divider {
@@ -188,12 +346,13 @@ for (let i = 0; i < N; i++) {
   }
 
   .hero-tagline {
-    font-size: var(--text-base);
+    font-size: var(--text-lg);
     font-weight: var(--font-weight-normal);
     line-height: 1.7;
     max-width: 480px;
-    margin: 0 0 24px;
+    margin: 0 0 28px;
     color: var(--color-text);
+    text-wrap: balance;
   }
 
   .hero-cta {
@@ -203,7 +362,7 @@ for (let i = 0; i < N; i++) {
     padding: 12px 28px;
     border-radius: var(--radius-full);
     background: var(--color-accent);
-    color: var(--color-bg);
+    color: var(--color-on-accent);
     font-size: var(--text-sm);
     font-weight: 600;
     letter-spacing: 0.04em;
@@ -215,6 +374,151 @@ for (let i = 0; i < N; i++) {
     opacity: 0.88;
     text-decoration: none;
   }
+
+  /* Tarjeta lateral */
+  .hero-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    padding: var(--space-lg);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: var(--shadow-card);
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .stat + .stat {
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .stat-value {
+    font-family: var(--font-mono);
+    font-size: clamp(2.25rem, 4vw, 3rem);
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--color-accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-label {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  /* Cinta de tecnologías */
+  .ribbon {
+    position: relative;
+    z-index: 2;
+    overflow: hidden;
+    padding-block: var(--space-md);
+    border-top: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-bg) 80%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  .ribbon-track {
+    display: flex;
+    width: max-content;
+  }
+
+  .ribbon-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 var(--space-sm) 0 0;
+    display: flex;
+    gap: var(--space-sm);
+    flex-shrink: 0;
+  }
+
+  .ribbon .chip {
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ribbon-track {
+      animation: ribbon-scroll 45s linear infinite;
+    }
+
+    .ribbon:hover .ribbon-track,
+    .ribbon:focus-within .ribbon-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes ribbon-scroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+  }
+
+  /* Sin movimiento: lista estática que envuelve, sin duplicado */
+  @media (prefers-reduced-motion: reduce) {
+    .ribbon {
+      mask-image: none;
+      -webkit-mask-image: none;
+    }
+
+    .ribbon-track {
+      width: auto;
+      padding-inline: var(--container-pad);
+      max-width: var(--container-width);
+      margin-inline: auto;
+    }
+
+    .ribbon-list {
+      flex-wrap: wrap;
+    }
+
+    .ribbon-dup {
+      display: none;
+    }
+  }
+
+  @media (max-width: 859px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .hero-card {
+      flex-direction: row;
+      gap: var(--space-lg);
+    }
+
+    .stat + .stat {
+      padding-top: 0;
+      padding-left: var(--space-lg);
+      border-top: 0;
+      border-left: 1px solid var(--color-border);
+    }
+
+    .hero-scrim {
+      background: linear-gradient(to bottom, var(--color-bg) 0%, transparent 70%);
+    }
+  }
+
+  @media (max-width: 479px) {
+    .hero-card {
+      flex-direction: column;
+    }
+
+    .stat + .stat {
+      padding-left: 0;
+      padding-top: var(--space-lg);
+      border-left: 0;
+      border-top: 1px solid var(--color-border);
+    }
+  }
 </style>
 
 <style is:global>
@@ -223,3 +527,99 @@ for (let i = 0; i < N; i++) {
     opacity: 0.65;
   }
 </style>
+
+<script>
+  let cleanup: (() => void) | undefined;
+
+  document.addEventListener('astro:page-load', () => {
+    cleanup?.();
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      cleanup = undefined;
+      return;
+    }
+
+    const timers: number[] = [];
+    const frames: number[] = [];
+    const observers: IntersectionObserver[] = [];
+
+    // --- Roles que se escriben solos ---
+    const typed = document.querySelector<HTMLElement>('[data-typed]');
+    if (typed) {
+      let roles: string[] = [];
+      try {
+        roles = JSON.parse(typed.dataset.roles ?? '[]') as string[];
+      } catch {
+        roles = [];
+      }
+
+      if (roles.length > 1) {
+        let idx = 0;
+        let pos = roles[0].length;
+        let deleting = false;
+
+        const tick = () => {
+          const word = roles[idx];
+          let delay = deleting ? 35 : 70;
+
+          if (!deleting && pos === word.length) {
+            deleting = true;
+            delay = 1600; // pausa con la palabra completa
+          } else if (deleting && pos === 0) {
+            deleting = false;
+            idx = (idx + 1) % roles.length;
+            delay = 300;
+          } else {
+            pos += deleting ? -1 : 1;
+            typed.textContent = roles[idx].slice(0, pos);
+          }
+          timers.push(window.setTimeout(tick, delay));
+        };
+
+        timers.push(window.setTimeout(tick, 2000));
+      }
+    }
+
+    // --- Contadores ---
+    const counters = Array.from(document.querySelectorAll<HTMLElement>('[data-count-to]'));
+    const animate = (el: HTMLElement) => {
+      const from = Number(el.dataset.countFrom ?? 0);
+      const to = Number(el.dataset.countTo ?? 0);
+      const duration = 1000;
+      const start = performance.now();
+
+      const step = (now: number) => {
+        const p = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = String(Math.round(from + (to - from) * eased));
+        if (p < 1) frames.push(requestAnimationFrame(step));
+      };
+      frames.push(requestAnimationFrame(step));
+    };
+
+    if (counters.length > 0) {
+      counters.forEach((el) => {
+        el.textContent = el.dataset.countFrom ?? '0';
+      });
+      const obs = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              animate(e.target as HTMLElement);
+              obs.unobserve(e.target);
+            }
+          }),
+        { threshold: 0.4 },
+      );
+      counters.forEach((el) => obs.observe(el));
+      observers.push(obs);
+    }
+
+    cleanup = () => {
+      timers.forEach((id) => clearTimeout(id));
+      frames.forEach((id) => cancelAnimationFrame(id));
+      observers.forEach((o) => o.disconnect());
+    };
+  });
+</script>

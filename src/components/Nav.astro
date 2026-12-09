@@ -10,12 +10,12 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 ---
 
-<nav aria-label="Main navigation">
-  <ul class="nav-list">
-    <li><a href="#about">{t('nav.about')}</a></li>
-    <li><a href="#experience">{t('nav.experience')}</a></li>
-    <li><a href="#stack">{t('nav.stack')}</a></li>
-    <li><a href="#contact">{t('nav.contact')}</a></li>
+<nav aria-label={t('nav.label')} class="main-nav">
+  <ul class="nav-list" id="primary-nav">
+    <li><a href="#about" data-section="about">{t('nav.about')}</a></li>
+    <li><a href="#experience" data-section="experience">{t('nav.experience')}</a></li>
+    <li><a href="#stack" data-section="stack">{t('nav.stack')}</a></li>
+    <li><a href="#contact" data-section="contact">{t('nav.contact')}</a></li>
   </ul>
 </nav>
 
@@ -25,25 +25,107 @@ const t = useTranslations(locale);
     padding: 0;
     margin: 0;
     display: flex;
-    gap: 24px;
-  }
-
-  @media (max-width: 639px) {
-    .nav-list {
-      display: none;
-    }
+    gap: 4px;
   }
 
   .nav-list a {
+    position: relative;
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: var(--radius-full);
     font-size: var(--text-sm);
     font-weight: var(--font-weight-medium);
     color: var(--color-text-muted);
     text-decoration: none;
-    transition: color 150ms ease;
+    transition: color 150ms ease, background-color 150ms ease;
   }
 
   .nav-list a:hover {
-    color: var(--color-accent);
+    color: var(--color-text);
     text-decoration: none;
   }
+
+  .nav-list a[aria-current='true'] {
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+
+  /* Móvil / tablet: menú desplegable bajo la cabecera */
+  @media (max-width: 859px) {
+    .nav-list {
+      display: none;
+      position: absolute;
+      top: var(--nav-height);
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      gap: 2px;
+      padding: var(--space-sm) var(--container-pad) var(--space-md);
+      background: var(--color-bg);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    :global(.site-header[data-menu-open]) .nav-list {
+      display: flex;
+    }
+
+    .nav-list a {
+      display: block;
+      padding: 12px 14px;
+      font-size: var(--text-base);
+      border-radius: var(--radius-md);
+    }
+  }
+
+  @media (max-width: 859px) and (prefers-reduced-motion: no-preference) {
+    :global(.site-header[data-menu-open]) .nav-list {
+      animation: nav-in 160ms ease-out;
+    }
+
+    @keyframes nav-in {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: none; }
+    }
+  }
 </style>
+
+<script>
+  let cleanup: (() => void) | undefined;
+
+  document.addEventListener('astro:page-load', () => {
+    cleanup?.();
+
+    const links = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>('.nav-list a[data-section]'),
+    );
+    if (links.length === 0) return;
+
+    const targets = links
+      .map((a) => document.getElementById(a.dataset.section ?? ''))
+      .filter((el): el is HTMLElement => el !== null);
+
+    const setActive = (id: string | null) => {
+      links.forEach((a) => {
+        if (id !== null && a.dataset.section === id) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    };
+
+    // Una sección cuenta como activa cuando cruza la franja central del viewport.
+    const visible = new Set<string>();
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) visible.add(e.target.id);
+          else visible.delete(e.target.id);
+        });
+        const current = targets.find((el) => visible.has(el.id));
+        setActive(current ? current.id : null);
+      },
+      { rootMargin: '-45% 0px -50% 0px', threshold: 0 },
+    );
+
+    targets.forEach((el) => obs.observe(el));
+    cleanup = () => obs.disconnect();
+  });
+</script>

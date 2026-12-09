@@ -29,6 +29,45 @@ const t = useTranslations(locale);
         labelToLight={t('toggle.toLight')}
         labelToDark={t('toggle.toDark')}
       />
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-expanded="false"
+        aria-controls="primary-nav"
+        aria-label={t('nav.menuOpen')}
+        data-label-open={t('nav.menuOpen')}
+        data-label-close={t('nav.menuClose')}
+      >
+        <svg
+          class="icon-open"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+        <svg
+          class="icon-close"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+        </svg>
+      </button>
     </div>
   </div>
 </header>
@@ -39,26 +78,30 @@ const t = useTranslations(locale);
     top: 0;
     z-index: 50;
     height: var(--nav-height);
-    background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+    background: color-mix(in srgb, var(--color-bg) 70%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid color-mix(in srgb, var(--color-border) 40%, transparent);
-    transition: var(--transition-theme), border-bottom-color 200ms ease;
+    border-bottom: 1px solid transparent;
+    transition: var(--transition-theme), border-bottom-color 200ms ease,
+      background-color 200ms ease;
   }
 
+  /* Al hacer scroll: fondo más sólido y borde sutil */
   .site-header.scrolled {
+    background: color-mix(in srgb, var(--color-bg) 88%, transparent);
     border-bottom-color: var(--color-border);
   }
 
   .header-inner {
     max-width: var(--container-width);
     margin-inline: auto;
-    padding-inline: var(--space-md);
+    padding-inline: var(--container-pad);
     width: 100%;
     height: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--space-md);
   }
 
   .site-logo {
@@ -81,6 +124,44 @@ const t = useTranslations(locale);
     gap: var(--space-sm);
     flex-shrink: 0;
   }
+
+  .menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease;
+  }
+
+  .menu-toggle:hover {
+    background: var(--color-accent-soft);
+    color: var(--color-text);
+  }
+
+  .menu-toggle .icon-close {
+    display: none;
+  }
+
+  .menu-toggle[aria-expanded='true'] .icon-open {
+    display: none;
+  }
+
+  .menu-toggle[aria-expanded='true'] .icon-close {
+    display: block;
+  }
+
+  @media (max-width: 859px) {
+    .menu-toggle {
+      display: inline-flex;
+    }
+  }
 </style>
 
 <script>
@@ -88,11 +169,65 @@ const t = useTranslations(locale);
 
   document.addEventListener('astro:page-load', () => {
     cleanup?.();
-    const header = document.querySelector('.site-header');
+
+    const header = document.querySelector<HTMLElement>('.site-header');
     if (!header) return;
+
+    const button = header.querySelector<HTMLButtonElement>('.menu-toggle');
+    const nav = header.querySelector<HTMLElement>('.main-nav');
+
+    // Estilo al hacer scroll
     const update = () => header.classList.toggle('scrolled', window.scrollY > 0);
     window.addEventListener('scroll', update, { passive: true });
     update();
-    cleanup = () => window.removeEventListener('scroll', update);
+
+    // Menú móvil
+    const setOpen = (open: boolean) => {
+      if (!button) return;
+      header.toggleAttribute('data-menu-open', open);
+      button.setAttribute('aria-expanded', String(open));
+      button.setAttribute(
+        'aria-label',
+        (open ? button.dataset.labelClose : button.dataset.labelOpen) ?? '',
+      );
+    };
+    const isOpen = () => header.hasAttribute('data-menu-open');
+
+    const onButtonClick = (e: MouseEvent) => {
+      const open = !isOpen();
+      setOpen(open);
+      // El menú va antes que el botón en el DOM: con teclado (detail === 0) se lleva
+      // el foco al primer enlace para que el Tab siguiente recorra el menú.
+      if (open && e.detail === 0) nav?.querySelector<HTMLAnchorElement>('a')?.focus();
+    };
+    const onKeydown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        button?.focus();
+      }
+    };
+    const onDocClick = (e: MouseEvent) => {
+      if (isOpen() && e.target instanceof Node && !header.contains(e.target)) setOpen(false);
+    };
+    const onNavClick = (e: MouseEvent) => {
+      if (e.target instanceof Element && e.target.closest('a')) setOpen(false);
+    };
+    const mq = window.matchMedia('(min-width: 860px)');
+    const onMq = () => {
+      if (mq.matches) setOpen(false);
+    };
+
+    button?.addEventListener('click', onButtonClick);
+    nav?.addEventListener('click', onNavClick);
+    document.addEventListener('keydown', onKeydown);
+    document.addEventListener('click', onDocClick);
+    mq.addEventListener('change', onMq);
+
+    cleanup = () => {
+      window.removeEventListener('scroll', update);
+      document.removeEventListener('keydown', onKeydown);
+      document.removeEventListener('click', onDocClick);
+      mq.removeEventListener('change', onMq);
+    };
   });
 </script>

@@ -1,6 +1,7 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import type { Locale } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/fonts.css';
@@ -13,13 +14,45 @@ interface Props {
   locale: Locale;
   alternateUrl: string;
   title?: string;
+  description?: string;
 }
 
-const {
-  locale,
-  alternateUrl,
-  title = 'Fernando Berenguer — Backend Developer',
-} = Astro.props;
+const LINKEDIN = 'https://www.linkedin.com/in/fernando-berenguer-269b7696/';
+
+const { locale, alternateUrl } = Astro.props;
+const t = useTranslations(locale);
+
+const title = Astro.props.title ?? t('meta.title');
+const description = Astro.props.description ?? t('meta.description');
+
+const otherLocale: Locale = locale === 'es' ? 'en' : 'es';
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const alternate = new URL(alternateUrl, Astro.site).href;
+const defaultUrl = new URL('/es/', Astro.site).href;
+// La imagen OG de ES lleva texto en español; la de EN tiene la misma composición en inglés.
+const ogImage = new URL(locale === 'en' ? '/og-image-en.png' : '/og-image.png', Astro.site).href;
+const ogLocales: Record<Locale, string> = { es: 'es_ES', en: 'en_US' };
+
+// JSON-LD (Person): solo datos que ya son públicos en la web
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: t('hero.name'),
+  jobTitle: 'Senior Backend Developer',
+  url: canonical,
+  sameAs: [LINKEDIN],
+  knowsAbout: [
+    'C#',
+    '.NET',
+    'Azure',
+    'Azure Service Bus',
+    'CQRS',
+    'Clean Architecture',
+    'Microservices',
+  ],
+};
+// Evita que un "</script>" dentro de los datos cierre la etiqueta
+const jsonLdString = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -28,11 +61,14 @@ const {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#2d6a54" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0f0d" media="(prefers-color-scheme: dark)" />
     <link
       rel="preload"
       href="/fonts/InterVariable.woff2"
@@ -40,49 +76,93 @@ const {
       type="font/woff2"
       crossorigin
     />
-    <link rel="alternate" hreflang={locale} href={Astro.url.href} />
-    <link
-      rel="alternate"
-      hreflang={locale === 'es' ? 'en' : 'es'}
-      href={new URL(alternateUrl, Astro.site).href}
-    />
-    <!-- Resolves theme before first paint; must be synchronous, no defer/module -->
+    <link rel="alternate" hreflang={locale} href={canonical} />
+    <link rel="alternate" hreflang={otherLocale} href={alternate} />
+    <link rel="alternate" hreflang="x-default" href={defaultUrl} />
+
+    <!-- Open Graph y Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={t('hero.name')} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocales[locale]} />
+    <meta property="og:locale:alternate" content={ogLocales[otherLocale]} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t('meta.imageAlt')} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={t('meta.imageAlt')} />
+
+    <script is:inline type="application/ld+json" set:html={jsonLdString} />
+    <!-- Resolves theme before first paint; must be synchronous, no defer/module.
+         applyTheme también se reaplica tras cada swap de las view transitions,
+         porque el swap sustituye los atributos de <html> (data-theme, theme-ready). -->
     <script is:inline>
       (function () {
-        var s = localStorage.getItem('theme');
-        var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        var theme = s || (dark ? 'dark' : 'light');
-        if (theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
-        document.documentElement.classList.add('theme-ready');
+        function applyTheme() {
+          var s = null;
+          try { s = localStorage.getItem('theme'); } catch (e) {}
+          var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = s || (dark ? 'dark' : 'light');
+          var root = document.documentElement;
+          if (theme === 'light') root.setAttribute('data-theme', 'light');
+          else root.removeAttribute('data-theme');
+          root.classList.add('theme-ready');
+          root.classList.add('js');
+        }
+        applyTheme();
+        document.addEventListener('astro:after-swap', applyTheme);
       })();
     </script>
     <ClientRouter />
   </head>
   <body>
+    <a class="skip-link" href="#main">{t('nav.skip')}</a>
     <Header locale={locale} alternateUrl={alternateUrl} />
-    <main>
+    <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer />
+    <Footer locale={locale} alternateUrl={alternateUrl} />
     <script>
+      import { initEffects } from '../scripts/effects';
+
       let prevObserver: IntersectionObserver | null = null;
+      let cleanupEffects: (() => void) | undefined;
 
       document.addEventListener('astro:page-load', () => {
         prevObserver?.disconnect();
+        cleanupEffects?.();
 
-        const obs = new IntersectionObserver(
-          (entries) =>
-            entries.forEach((e) => {
-              if (e.isIntersecting) {
-                e.target.classList.add('is-visible');
-                obs.unobserve(e.target);
-              }
-            }),
-          { threshold: 0.15 },
-        );
+        const items = document.querySelectorAll<HTMLElement>('.fade-in');
 
-        document.querySelectorAll('.fade-in').forEach((el) => obs.observe(el));
-        prevObserver = obs;
+        if ('IntersectionObserver' in window) {
+          const obs = new IntersectionObserver(
+            (entries) =>
+              entries.forEach((e) => {
+                if (!e.isIntersecting) return;
+                const el = e.target as HTMLElement;
+                el.classList.add('is-visible');
+                // Al terminar el reveal se anula el retraso escalonado
+                el.addEventListener('transitionend', (ev) => {
+                  if (ev.target === el) el.classList.add('is-done');
+                });
+                obs.unobserve(el);
+              }),
+            { threshold: 0.15 },
+          );
+          items.forEach((el) => obs.observe(el));
+          prevObserver = obs;
+        } else {
+          items.forEach((el) => el.classList.add('is-visible'));
+          prevObserver = null;
+        }
+
+        cleanupEffects = initEffects();
       });
     </script>
   </body>
