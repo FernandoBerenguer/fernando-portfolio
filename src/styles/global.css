@@ -8,6 +8,12 @@ html {
   scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
   margin: 0;
   background-color: var(--color-bg);
@@ -31,6 +37,8 @@ body {
 h1, h2, h3, h4, h5, h6 {
   margin: 0;
   line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 p {

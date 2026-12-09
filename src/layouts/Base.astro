@@ -46,14 +46,23 @@ const {
       hreflang={locale === 'es' ? 'en' : 'es'}
       href={new URL(alternateUrl, Astro.site).href}
     />
-    <!-- Resolves theme before first paint; must be synchronous, no defer/module -->
+    <!-- Resolves theme before first paint; must be synchronous, no defer/module.
+         applyTheme también se reaplica tras cada swap de las view transitions,
+         porque el swap sustituye los atributos de <html> (data-theme, theme-ready). -->
     <script is:inline>
       (function () {
-        var s = localStorage.getItem('theme');
-        var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        var theme = s || (dark ? 'dark' : 'light');
-        if (theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
-        document.documentElement.classList.add('theme-ready');
+        function applyTheme() {
+          var s = null;
+          try { s = localStorage.getItem('theme'); } catch (e) {}
+          var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = s || (dark ? 'dark' : 'light');
+          var root = document.documentElement;
+          if (theme === 'light') root.setAttribute('data-theme', 'light');
+          else root.removeAttribute('data-theme');
+          root.classList.add('theme-ready');
+        }
+        applyTheme();
+        document.addEventListener('astro:after-swap', applyTheme);
       })();
     </script>
     <ClientRouter />

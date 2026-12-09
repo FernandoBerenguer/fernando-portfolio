@@ -1,0 +1,28 @@
+# Spec: restyling visual del portafolio
+
+Fuente de verdad: `RESTYLING.md` (raíz del repo). Esta spec solo registra el estado y las decisiones.
+
+## Decisiones tomadas
+
+- Tipografía: se mantienen Inter + JetBrains Mono autoalojadas en `/public/fonts` (sin `@fontsource`).
+- Acento: `#6fd3a8` (oscuro) y `#2d6a54` (claro), siempre vía `--color-accent`.
+- Contenedor: 1180 px (`--container-width`), padding fluido `--container-pad`.
+- Tokens: se conservan los nombres `--color-*`; se añaden `--color-bg-alt`, `--color-accent-2`, `--color-accent-soft`, `--color-on-accent`, `--radius-lg`, `--section-pad`.
+- Tema: oscuro por defecto, claro con `data-theme="light"`; se reaplica en `astro:after-swap`.
+
+## Bloques
+
+- [x] Fase 0: auditoría
+- [ ] Fase 1: base visual (tokens, tema, layout) — pendiente de build y commit
+- [ ] Fase 2: navbar
+- [ ] Fase 3: hero y cinta de tecnologías
+- [ ] Fase 4: sobre mí
+- [ ] Fase 5: experiencia con pestañas
+- [ ] Fase 6: stack, contacto y footer
+- [ ] Fase 7: efectos y view transitions
+- [ ] Fase 8: SEO, accesibilidad y QA
+
+## Pendientes abiertos
+
+- Open Graph y `description`: no existen en `Base.astro`; se crean en la Fase 8.
+- Ubicación (Sevilla), cargo y fecha en Conversia: TODO hasta confirmar (ver RESTYLING.md 8.3).
