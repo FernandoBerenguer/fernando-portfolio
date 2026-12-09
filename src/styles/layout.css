@@ -39,3 +39,30 @@
   outline-offset: 3px;
   border-radius: var(--radius-sm);
 }
+
+/* El foco programático en <main> (skip-link) no necesita anillo */
+main:focus {
+  outline: none;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: var(--space-md);
+  z-index: 100;
+  padding: 10px 18px;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-120%);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: none;
+  text-decoration: none;
+  outline-offset: 2px;
+}

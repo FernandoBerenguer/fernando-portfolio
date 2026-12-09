@@ -8,6 +8,10 @@ export const ui = {
     'nav.experience': 'Experiencia',
     'nav.stack':      'Stack',
     'nav.contact':    'Contacto',
+    'nav.label':      'Navegación principal',
+    'nav.menuOpen':   'Abrir menú',
+    'nav.menuClose':  'Cerrar menú',
+    'nav.skip':       'Saltar al contenido',
 
     'toggle.toLight': 'Cambiar a tema claro',
     'toggle.toDark':  'Cambiar a tema oscuro',
@@ -61,6 +65,10 @@ export const ui = {
     'nav.experience': 'Experience',
     'nav.stack':      'Stack',
     'nav.contact':    'Contact',
+    'nav.label':      'Main navigation',
+    'nav.menuOpen':   'Open menu',
+    'nav.menuClose':  'Close menu',
+    'nav.skip':       'Skip to content',
 
     'toggle.toLight': 'Switch to light theme',
     'toggle.toDark':  'Switch to dark theme',

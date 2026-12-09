@@ -13,8 +13,8 @@ Fuente de verdad: `RESTYLING.md` (raíz del repo). Esta spec solo registra el es
 ## Bloques
 
 - [x] Fase 0: auditoría
-- [ ] Fase 1: base visual (tokens, tema, layout) — pendiente de build y commit
-- [ ] Fase 2: navbar
+- [x] Fase 1: base visual (tokens, tema, layout)
+- [ ] Fase 2: navbar — pendiente de build y commit
 - [ ] Fase 3: hero y cinta de tecnologías
 - [ ] Fase 4: sobre mí
 - [ ] Fase 5: experiencia con pestañas

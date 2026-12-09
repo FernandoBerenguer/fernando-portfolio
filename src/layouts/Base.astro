@@ -1,6 +1,7 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import type { Locale } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/fonts.css';
@@ -20,6 +21,7 @@ const {
   alternateUrl,
   title = 'Fernando Berenguer — Backend Developer',
 } = Astro.props;
+const t = useTranslations(locale);
 ---
 
 <!doctype html>
@@ -68,8 +70,9 @@ const {
     <ClientRouter />
   </head>
   <body>
+    <a class="skip-link" href="#main">{t('nav.skip')}</a>
     <Header locale={locale} alternateUrl={alternateUrl} />
-    <main>
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <Footer />
