@@ -29,7 +29,8 @@ const otherLocale: Locale = locale === 'es' ? 'en' : 'es';
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const alternate = new URL(alternateUrl, Astro.site).href;
 const defaultUrl = new URL('/es/', Astro.site).href;
-const ogImage = new URL('/og-image.png', Astro.site).href;
+// La imagen OG de ES lleva texto en español; la de EN tiene la misma composición en inglés.
+const ogImage = new URL(locale === 'en' ? '/og-image-en.png' : '/og-image.png', Astro.site).href;
 const ogLocales: Record<Locale, string> = { es: 'es_ES', en: 'en_US' };
 
 // JSON-LD (Person): solo datos que ya son públicos en la web
