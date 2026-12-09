@@ -13,6 +13,8 @@
   --color-accent-dim: #2d6a54;
   --color-accent-soft: rgb(111 211 168 / 0.13);
   --color-on-accent:  #0b0f0d;
+  /* Indicador de estado (punto rojo del hero) */
+  --color-status:     #f87171;
 
   --font-body: 'Inter Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
@@ -76,6 +78,7 @@
   --color-accent-dim: #dcefe7;
   --color-accent-soft: color-mix(in srgb, #2d6a54 9%, transparent);
   --color-on-accent:  #ffffff;
+  --color-status:     #c62828;
 
   color-scheme: light;
 }

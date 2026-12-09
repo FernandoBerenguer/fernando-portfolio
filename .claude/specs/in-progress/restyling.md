@@ -14,8 +14,8 @@ Fuente de verdad: `RESTYLING.md` (raíz del repo). Esta spec solo registra el es
 
 - [x] Fase 0: auditoría
 - [x] Fase 1: base visual (tokens, tema, layout)
-- [ ] Fase 2: navbar — pendiente de build y commit
-- [ ] Fase 3: hero y cinta de tecnologías
+- [x] Fase 2: navbar
+- [ ] Fase 3: hero y cinta de tecnologías — pendiente de build y commit
 - [ ] Fase 4: sobre mí
 - [ ] Fase 5: experiencia con pestañas
 - [ ] Fase 6: stack, contacto y footer
