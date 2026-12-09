@@ -20,12 +20,15 @@ Fuente de verdad: `RESTYLING.md` (raíz del repo). Esta spec solo registra el es
 - [x] Fase 5: experiencia con pestañas
 - [x] Fase 6: stack, contacto y footer
 - [x] Fase 7: efectos y view transitions
-- [ ] Fase 8: SEO, accesibilidad y QA — pendiente de build y commit
+- [x] Fase 8: SEO, accesibilidad y QA
+- [~] Fase 9 (opcional): descartada por ahora
 
 ## Pendientes abiertos
 
 - Datos de experiencia centralizados en `src/content/experience.ts` (ES/EN). Los TODO de RESTYLING.md 8.3 están como comentarios en la entrada de Conversia.
-- Fase 8 hecha en código (description, canonical, hreflang + x-default, Open Graph/Twitter, theme-color claro/oscuro, JSON-LD Person). Falta verificar con `npm run build`, `npx astro check` y Lighthouse móvil.
-- Kicker de Contacto ("Hablemos" / "Let's talk"): decidir si se cambia a un tono más neutro.
-- Restos de plantilla sin usar (candidatos a borrar): `src/components/Welcome.astro`, `src/layouts/Layout.astro`, `src/layouts/head-snippet.html`, `src/assets/astro.svg`, `src/assets/background.svg`.
+- Pendiente de verificar por Fernando antes del merge: `npm run build`, `npx astro check`, Lighthouse móvil, revisión visual (claro/oscuro, ES/EN, 360/768/1280 px) y preview de Cloudflare Pages.
+- Imagen Open Graph: `og-image.png` (ES) y `og-image-en.png` (EN, misma composición con el texto en inglés); `Base.astro` elige según el idioma.
+- Kicker de Contacto: "Conectemos" / "Let's connect".
+- Herramientas de Conversia (Application Insights, Grafana, Entra ID, Azure Boards, Azure DevOps): mantenidas; Fernando las ha dado por publicables.
+- Restos de plantilla de Astro eliminados.
 - Ubicación (Sevilla), cargo y fecha en Conversia: TODO hasta confirmar (ver RESTYLING.md 8.3).
