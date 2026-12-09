@@ -17,8 +17,8 @@ Fuente de verdad: `RESTYLING.md` (raíz del repo). Esta spec solo registra el es
 - [x] Fase 2: navbar
 - [x] Fase 3: hero y cinta de tecnologías
 - [x] Fase 4: sobre mí
-- [ ] Fase 5: experiencia con pestañas — pendiente de build y commit
-- [ ] Fase 6: stack, contacto y footer
+- [x] Fase 5: experiencia con pestañas
+- [ ] Fase 6: stack, contacto y footer — pendiente de build y commit
 - [ ] Fase 7: efectos y view transitions
 - [ ] Fase 8: SEO, accesibilidad y QA
 

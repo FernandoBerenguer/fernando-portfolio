@@ -1,26 +1,84 @@
 ---
 import IconLinkedIn from './icons/IconLinkedIn.astro';
+import IconEmail from './icons/IconEmail.astro';
 import LogoMark from './icons/LogoMark.astro';
+import LanguageSelector from './LanguageSelector.astro';
+import type { Locale } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  locale: Locale;
+  alternateUrl: string;
+}
+
+const { locale, alternateUrl } = Astro.props;
+const t = useTranslations(locale);
 
 const year = new Date().getFullYear();
+const EMAIL = 'fernando.berenguer.borrego@gmail.com';
+const LINKEDIN = 'https://www.linkedin.com/in/fernando-berenguer-269b7696/';
 ---
 
 <footer class="site-footer">
   <div class="footer-inner">
-    <div class="footer-brand">
-      <LogoMark height={20} />
-      <p class="footer-copy">&copy; {year} Fernando Berenguer</p>
+    <div class="footer-cols">
+      <div class="footer-brand">
+        <span class="footer-logo"><LogoMark height={24} /></span>
+        <p class="footer-name">{t('hero.name')}</p>
+        <p class="footer-role">{t('hero.role')}</p>
+      </div>
+
+      <nav class="footer-col" aria-labelledby="footer-sections-title">
+        <h2 id="footer-sections-title" class="footer-title">{t('footer.sections')}</h2>
+        <ul role="list">
+          <li><a href="#about">{t('nav.about')}</a></li>
+          <li><a href="#experience">{t('nav.experience')}</a></li>
+          <li><a href="#stack">{t('nav.stack')}</a></li>
+          <li><a href="#contact">{t('nav.contact')}</a></li>
+        </ul>
+      </nav>
+
+      <div class="footer-col">
+        <h2 class="footer-title">{t('footer.more')}</h2>
+        <ul role="list">
+          <li>
+            <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" class="footer-icon-link">
+              <IconLinkedIn size={16} />
+              {t('contact.linkedin')}
+            </a>
+          </li>
+          <li>
+            <a href={`mailto:${EMAIL}`} class="footer-icon-link">
+              <IconEmail size={16} />
+              {t('contact.email')}
+            </a>
+          </li>
+          <li class="footer-lang">
+            <LanguageSelector locale={locale} alternateUrl={alternateUrl} />
+          </li>
+        </ul>
+      </div>
     </div>
-    <div class="footer-links">
-      <a
-        href="https://www.linkedin.com/in/fernando-berenguer-269b7696/"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="LinkedIn"
-        class="footer-link"
-      >
-        <IconLinkedIn size={18} />
-      </a>
+
+    <div class="footer-bottom">
+      <p class="footer-copy">&copy; {year} Fernando Berenguer</p>
+      <button type="button" class="to-top" data-to-top>
+        <span>{t('footer.top')}</span>
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 19V5"></path>
+          <path d="M5 12l7-7 7 7"></path>
+        </svg>
+      </button>
     </div>
   </div>
 </footer>
@@ -28,48 +86,148 @@ const year = new Date().getFullYear();
 <style>
   .site-footer {
     border-top: 1px solid var(--color-border);
-    padding-block: var(--space-lg);
+    padding-block: var(--space-xl) var(--space-lg);
   }
 
   .footer-inner {
     max-width: var(--container-width);
     margin-inline: auto;
     padding-inline: var(--container-pad);
+  }
+
+  .footer-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-xl);
+    padding-bottom: var(--space-lg);
+  }
+
+  .footer-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .footer-logo {
+    display: inline-flex;
+    margin-bottom: var(--space-sm);
+    color: var(--color-accent);
+  }
+
+  .footer-name {
+    margin: 0;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+  }
+
+  .footer-role {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .footer-title {
+    margin-bottom: var(--space-md);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+  }
+
+  .footer-col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .footer-col a {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: color 150ms ease;
+  }
+
+  .footer-col a:hover {
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  .footer-icon-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .footer-lang {
+    margin-top: var(--space-xs);
+  }
+
+  .footer-bottom {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-md);
     flex-wrap: wrap;
-  }
-
-  .footer-brand {
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
-    color: var(--color-accent);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-border);
   }
 
   .footer-copy {
+    margin: 0;
     font-size: var(--text-sm);
     color: var(--color-text-muted);
-    margin: 0;
   }
 
-  .footer-links {
-    display: flex;
-    align-items: center;
-    gap: var(--space-md);
-  }
-
-  .footer-link {
+  .to-top {
     display: inline-flex;
     align-items: center;
+    gap: var(--space-sm);
+    padding: 8px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: transparent;
+    font: inherit;
+    font-size: var(--text-sm);
     color: var(--color-text-muted);
-    transition: color 150ms ease;
+    cursor: pointer;
+    transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
   }
 
-  .footer-link:hover {
+  .to-top:hover {
     color: var(--color-accent);
-    text-decoration: none;
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+
+  @media (max-width: 859px) {
+    .footer-cols {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .footer-brand {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 479px) {
+    .footer-cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    document.querySelector<HTMLButtonElement>('[data-to-top]')?.addEventListener('click', () => {
+      // El scroll suave lo gobierna el CSS (scroll-behavior) y se anula con prefers-reduced-motion.
+      window.scrollTo({ top: 0 });
+      document.getElementById('main')?.focus({ preventScroll: true });
+    });
+  });
+</script>

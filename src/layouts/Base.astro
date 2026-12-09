@@ -75,7 +75,7 @@ const t = useTranslations(locale);
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer />
+    <Footer locale={locale} alternateUrl={alternateUrl} />
     <script>
       let prevObserver: IntersectionObserver | null = null;
 

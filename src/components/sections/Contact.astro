@@ -10,56 +10,338 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = useTranslations(locale);
+
+const EMAIL = 'fernando.berenguer.borrego@gmail.com';
+const LINKEDIN = 'https://www.linkedin.com/in/fernando-berenguer-269b7696/';
+// TODO: añadir GitHub y CV cuando existan enlaces públicos confirmados.
 ---
 
-<section id="contact" class="section fade-in">
-  <div class="container">
-    <h2 class="section-title">{t('placeholder.contact.heading')}</h2>
-    <ul class="contact-list" role="list">
-      <li>
-        <a href="mailto:fernando.berenguer.borrego@gmail.com" class="contact-link">
-          <IconEmail size={20} />
-          <span>{t('contact.email')}</span>
+<section id="contact" class="section">
+  <div class="container contact-grid">
+    <div class="contact-copy fade-in">
+      <span class="kicker">{t('contact.kicker')}</span>
+      <h2 class="section-title">{t('placeholder.contact.heading')}</h2>
+      <p class="contact-lead">{t('contact.lead')}</p>
+      <div class="contact-ctas">
+        <a class="btn btn--primary" href={`mailto:${EMAIL}`}>
+          <IconEmail size={18} />
+          {t('contact.cta.email')}
         </a>
-      </li>
-      <li>
         <a
-          href="https://www.linkedin.com/in/fernando-berenguer-269b7696/"
-          class="contact-link"
+          class="btn btn--ghost"
+          href={LINKEDIN}
           target="_blank"
           rel="noopener noreferrer"
         >
-          <IconLinkedIn size={20} />
-          <span>{t('contact.linkedin')}</span>
+          <IconLinkedIn size={18} />
+          {t('contact.cta.linkedin')}
         </a>
-      </li>
-    </ul>
+      </div>
+    </div>
+
+    <aside class="contact-card fade-in" style="--i: 1" aria-labelledby="contact-card-title">
+      <h3 id="contact-card-title" class="contact-card-title">{t('contact.card.title')}</h3>
+      <dl class="contact-rows">
+        <div class="contact-row">
+          <dt>{t('contact.email')}</dt>
+          <dd>
+            <a href={`mailto:${EMAIL}`} class="contact-value">{EMAIL}</a>
+            <button
+              type="button"
+              class="copy-btn"
+              data-email={EMAIL}
+              data-label-copy={t('contact.copy')}
+              data-label-copied={t('contact.copied')}
+              data-label-fail={t('contact.copyFail')}
+              aria-label={t('contact.copy')}
+            >
+              <svg
+                class="icon-copy"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="9" y="9" width="12" height="12" rx="2"></rect>
+                <path d="M5 15V5a2 2 0 0 1 2-2h10"></path>
+              </svg>
+              <svg
+                class="icon-check"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12.5l4.5 4.5L19 7.5"></path>
+              </svg>
+            </button>
+          </dd>
+        </div>
+        <div class="contact-row">
+          <dt>{t('contact.linkedin')}</dt>
+          <dd>
+            <a
+              href={LINKEDIN}
+              class="contact-value"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              fernando-berenguer
+            </a>
+          </dd>
+        </div>
+        <div class="contact-row">
+          <dt>{t('about.facts.location')}</dt>
+          <dd>
+            <span class="contact-value contact-value--plain">{t('about.facts.location.value')}</span>
+          </dd>
+        </div>
+      </dl>
+      <p class="copy-status" role="status" aria-live="polite"></p>
+    </aside>
   </div>
 </section>
 
 <style>
-  .contact-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: center;
   }
 
-  .contact-link {
+  .contact-lead {
+    max-width: 44ch;
+    margin: var(--space-md) 0 var(--space-lg);
+    font-size: var(--text-lg);
+    line-height: var(--lh-body);
+    color: var(--color-text-muted);
+  }
+
+  .contact-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-md);
+  }
+
+  .btn {
     display: inline-flex;
     align-items: center;
     gap: var(--space-sm);
-    font-size: var(--text-lg);
+    padding: 12px 24px;
+    border-radius: var(--radius-full);
+    border: 1px solid transparent;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
+  }
+
+  .btn:hover {
+    text-decoration: none;
+  }
+
+  .btn--primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .btn--primary:hover {
+    opacity: 0.88;
+  }
+
+  .btn--ghost {
+    border-color: var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  .btn--ghost:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .contact-card {
+    padding: var(--space-lg);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .contact-card-title {
+    margin-bottom: var(--space-md);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .contact-rows {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .contact-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-block: 14px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .contact-row:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .contact-row:last-child {
+    padding-bottom: 0;
+  }
+
+  .contact-row dt {
+    font-size: 0.75rem;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+  }
+
+  .contact-row dd {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+
+  .contact-value {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: var(--text-base);
     font-weight: var(--font-weight-medium);
     color: var(--color-text);
     text-decoration: none;
     transition: color 150ms ease;
   }
 
-  .contact-link:hover {
+  a.contact-value:hover {
     color: var(--color-accent);
     text-decoration: none;
   }
+
+  .copy-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .copy-btn:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+
+  .copy-btn .icon-check {
+    display: none;
+  }
+
+  .copy-btn.is-copied {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .copy-btn.is-copied .icon-copy {
+    display: none;
+  }
+
+  .copy-btn.is-copied .icon-check {
+    display: block;
+  }
+
+  .copy-status {
+    min-height: 1.4em;
+    margin: var(--space-sm) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 859px) {
+    .contact-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+  }
 </style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const button = document.querySelector<HTMLButtonElement>('.copy-btn');
+    const status = document.querySelector<HTMLElement>('.copy-status');
+    if (!button || !status) return;
+
+    let timer: number | undefined;
+
+    const copyText = async (text: string): Promise<boolean> => {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Alternativa para contextos sin Clipboard API
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+    };
+
+    button.addEventListener('click', async () => {
+      const ok = await copyText(button.dataset.email ?? '');
+      window.clearTimeout(timer);
+      if (ok) {
+        button.classList.add('is-copied');
+        status.textContent = button.dataset.labelCopied ?? '';
+      } else {
+        status.textContent = button.dataset.labelFail ?? '';
+      }
+      timer = window.setTimeout(() => {
+        button.classList.remove('is-copied');
+        status.textContent = '';
+      }, 2200);
+    });
+  });
+</script>
