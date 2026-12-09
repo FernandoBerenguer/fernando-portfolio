@@ -16,13 +16,14 @@ Fuente de verdad: `RESTYLING.md` (raíz del repo). Esta spec solo registra el es
 - [x] Fase 1: base visual (tokens, tema, layout)
 - [x] Fase 2: navbar
 - [x] Fase 3: hero y cinta de tecnologías
-- [ ] Fase 4: sobre mí — pendiente de build y commit
-- [ ] Fase 5: experiencia con pestañas
+- [x] Fase 4: sobre mí
+- [ ] Fase 5: experiencia con pestañas — pendiente de build y commit
 - [ ] Fase 6: stack, contacto y footer
 - [ ] Fase 7: efectos y view transitions
 - [ ] Fase 8: SEO, accesibilidad y QA
 
 ## Pendientes abiertos
 
+- Datos de experiencia centralizados en `src/content/experience.ts` (ES/EN). Los TODO de RESTYLING.md 8.3 están como comentarios en la entrada de Conversia.
 - Open Graph y `description`: no existen en `Base.astro`; se crean en la Fase 8.
 - Ubicación (Sevilla), cargo y fecha en Conversia: TODO hasta confirmar (ver RESTYLING.md 8.3).

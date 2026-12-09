@@ -22,6 +22,14 @@
   color: var(--color-text);
 }
 
+.section-head {
+  margin-bottom: var(--space-lg);
+}
+
+.section-head .section-title {
+  margin-bottom: 0;
+}
+
 /* Etiqueta en mono sobre cada título de sección (se usa desde la Fase 4) */
 .kicker {
   display: block;

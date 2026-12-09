@@ -1,6 +1,7 @@
 ---
 import { useTranslations } from '../../i18n/utils';
 import type { Locale } from '../../i18n/ui';
+import { getExperience } from '../../content/experience';
 
 interface Props {
   locale: Locale;
@@ -35,16 +36,12 @@ const strengths = [
   },
 ];
 
-// Recorrido: orden cronológico inverso. Empresas y periodos salen de los mismos
-// datos que la sección de experiencia (se centralizarán en la Fase 5).
-const journey = [
-  { company: 'Conversia — Signo',                             period: t('exp.1.period'), line: t('about.j.1') },
-  { company: 'UST — Viajes El Corte Inglés',                  period: t('exp.2.period'), line: t('about.j.2') },
-  { company: 'Grupo Solutio — OTT (LaLigaTech / Sportian)',   period: t('exp.3.period'), line: t('about.j.3') },
-  { company: 'Deloitte — Trade Promotion Optimization',       period: t('exp.4.period'), line: t('about.j.4') },
-  { company: 'Everis — IDB / BID',                            period: t('exp.5.period'), line: t('about.j.5') },
-  { company: 'Everis — CHAFEA (European Commission)',         period: t('exp.6.period'), line: t('about.j.6') },
-];
+// Recorrido: orden cronológico inverso, desde la misma fuente que la sección de experiencia.
+const journey = getExperience(locale).map((e, i) => ({
+  company: `${e.company} — ${e.project}`,
+  period: e.period,
+  line: t(`about.j.${i + 1}` as 'about.j.1'),
+}));
 
 const facts = [
   { label: t('about.facts.location'), value: t('about.facts.location.value') },
@@ -122,14 +119,6 @@ const facts = [
 </section>
 
 <style>
-  .section-head {
-    margin-bottom: var(--space-lg);
-  }
-
-  .section-head .section-title {
-    margin-bottom: 0;
-  }
-
   /* Lead + ficha */
   .about-top {
     display: grid;
