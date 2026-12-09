@@ -62,6 +62,7 @@ const t = useTranslations(locale);
           if (theme === 'light') root.setAttribute('data-theme', 'light');
           else root.removeAttribute('data-theme');
           root.classList.add('theme-ready');
+          root.classList.add('js');
         }
         applyTheme();
         document.addEventListener('astro:after-swap', applyTheme);
@@ -77,24 +78,40 @@ const t = useTranslations(locale);
     </main>
     <Footer locale={locale} alternateUrl={alternateUrl} />
     <script>
+      import { initEffects } from '../scripts/effects';
+
       let prevObserver: IntersectionObserver | null = null;
+      let cleanupEffects: (() => void) | undefined;
 
       document.addEventListener('astro:page-load', () => {
         prevObserver?.disconnect();
+        cleanupEffects?.();
 
-        const obs = new IntersectionObserver(
-          (entries) =>
-            entries.forEach((e) => {
-              if (e.isIntersecting) {
-                e.target.classList.add('is-visible');
-                obs.unobserve(e.target);
-              }
-            }),
-          { threshold: 0.15 },
-        );
+        const items = document.querySelectorAll<HTMLElement>('.fade-in');
 
-        document.querySelectorAll('.fade-in').forEach((el) => obs.observe(el));
-        prevObserver = obs;
+        if ('IntersectionObserver' in window) {
+          const obs = new IntersectionObserver(
+            (entries) =>
+              entries.forEach((e) => {
+                if (!e.isIntersecting) return;
+                const el = e.target as HTMLElement;
+                el.classList.add('is-visible');
+                // Al terminar el reveal se anula el retraso escalonado
+                el.addEventListener('transitionend', (ev) => {
+                  if (ev.target === el) el.classList.add('is-done');
+                });
+                obs.unobserve(el);
+              }),
+            { threshold: 0.15 },
+          );
+          items.forEach((el) => obs.observe(el));
+          prevObserver = obs;
+        } else {
+          items.forEach((el) => el.classList.add('is-visible'));
+          prevObserver = null;
+        }
+
+        cleanupEffects = initEffects();
       });
     </script>
   </body>

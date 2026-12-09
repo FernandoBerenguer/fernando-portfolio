@@ -18,8 +18,8 @@ Fuente de verdad: `RESTYLING.md` (raíz del repo). Esta spec solo registra el es
 - [x] Fase 3: hero y cinta de tecnologías
 - [x] Fase 4: sobre mí
 - [x] Fase 5: experiencia con pestañas
-- [ ] Fase 6: stack, contacto y footer — pendiente de build y commit
-- [ ] Fase 7: efectos y view transitions
+- [x] Fase 6: stack, contacto y footer
+- [ ] Fase 7: efectos y view transitions — pendiente de build y commit
 - [ ] Fase 8: SEO, accesibilidad y QA
 
 ## Pendientes abiertos

@@ -67,7 +67,11 @@ export default function ThemeToggle({ initialTheme, labelToLight, labelToDark }:
     } else {
       document.documentElement.removeAttribute('data-theme');
     }
-    localStorage.setItem('theme', next);
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      /* almacenamiento no disponible: el tema solo dura esta visita */
+    }
   }
 
   return (
@@ -78,7 +82,14 @@ export default function ThemeToggle({ initialTheme, labelToLight, labelToDark }:
       type="button"
       className="theme-toggle"
     >
-      {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+      {/* Ambos iconos van en el HTML y el CSS muestra uno según data-theme,
+          así no hay parpadeo al navegar con las view transitions. */}
+      <span className="icon-sun">
+        <SunIcon />
+      </span>
+      <span className="icon-moon">
+        <MoonIcon />
+      </span>
     </button>
   );
 }
