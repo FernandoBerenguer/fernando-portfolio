@@ -8,6 +8,8 @@
   .fade-in.is-visible {
     opacity: 1;
     transform: none;
+    /* Retraso escalonado: --i lo define cada elemento (0, 1, 2...) */
+    transition-delay: calc(var(--i, 0) * 90ms);
   }
 }
 

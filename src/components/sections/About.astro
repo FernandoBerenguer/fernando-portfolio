@@ -8,22 +8,353 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = useTranslations(locale);
+
+const SINCE_YEAR = 2018;
+
+// Iconos (trazos tipo "line icon", 24x24)
+const strengths = [
+  {
+    title: t('about.s.quality.title'),
+    desc: t('about.s.quality.desc'),
+    icon: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',
+  },
+  {
+    title: t('about.s.arch.title'),
+    desc: t('about.s.arch.desc'),
+    icon: '<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M11 7.3L6.2 16.8M13 7.3l4.8 9.5M7.5 19h9"/>',
+  },
+  {
+    title: t('about.s.team.title'),
+    desc: t('about.s.team.desc'),
+    icon: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 4.5 1.9 4.5 4.5"/>',
+  },
+  {
+    title: t('about.s.learn.title'),
+    desc: t('about.s.learn.desc'),
+    icon: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  },
+];
+
+// Recorrido: orden cronológico inverso. Empresas y periodos salen de los mismos
+// datos que la sección de experiencia (se centralizarán en la Fase 5).
+const journey = [
+  { company: 'Conversia — Signo',                             period: t('exp.1.period'), line: t('about.j.1') },
+  { company: 'UST — Viajes El Corte Inglés',                  period: t('exp.2.period'), line: t('about.j.2') },
+  { company: 'Grupo Solutio — OTT (LaLigaTech / Sportian)',   period: t('exp.3.period'), line: t('about.j.3') },
+  { company: 'Deloitte — Trade Promotion Optimization',       period: t('exp.4.period'), line: t('about.j.4') },
+  { company: 'Everis — IDB / BID',                            period: t('exp.5.period'), line: t('about.j.5') },
+  { company: 'Everis — CHAFEA (European Commission)',         period: t('exp.6.period'), line: t('about.j.6') },
+];
+
+const facts = [
+  { label: t('about.facts.location'), value: t('about.facts.location.value') },
+  { label: t('about.facts.since'),    value: String(SINCE_YEAR) },
+  { label: t('about.facts.langs'),    value: t('about.facts.langs.value') },
+];
 ---
 
-<section id="about" class="section section--alt fade-in">
+<section id="about" class="section section--alt">
   <div class="container">
-    <h2 class="section-title">{t('placeholder.about.heading')}</h2>
-    <div class="about-body">
-      <p>{t('placeholder.about.body')}</p>
+    <header class="section-head fade-in">
+      <span class="kicker">{t('about.kicker')}</span>
+      <h2 class="section-title">{t('placeholder.about.heading')}</h2>
+    </header>
+
+    <div class="about-top">
+      <div class="about-copy">
+        <p class="about-lead fade-in" style="--i: 1">{t('about.lead')}</p>
+        <p class="about-body fade-in" style="--i: 2">{t('about.body')}</p>
+      </div>
+
+      <aside class="facts fade-in" style="--i: 3" aria-labelledby="about-facts-title">
+        <h3 id="about-facts-title" class="facts-title">{t('about.facts.title')}</h3>
+        <dl class="facts-list">
+          {facts.map((f) => (
+            <div class="fact">
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </aside>
+    </div>
+
+    <ul class="strengths" role="list">
+      {strengths.map((s, i) => (
+        <li class="fade-in" style={`--i: ${i}`}>
+          <div class="strength-card">
+            <span class="strength-icon" aria-hidden="true">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                set:html={s.icon}
+              />
+            </span>
+            <h3 class="strength-title">{s.title}</h3>
+            <p class="strength-desc">{s.desc}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <div class="journey-wrap">
+      <h3 class="journey-title fade-in">{t('about.journey.title')}</h3>
+      <ol class="journey" role="list">
+        {journey.map((j, i) => (
+          <li class="journey-item fade-in" style={`--i: ${i}`}>
+            <span class="journey-marker" aria-hidden="true"></span>
+            <div class="journey-head">
+              <span class="journey-company">{j.company}</span>
+              <span class="journey-period">{j.period}</span>
+            </div>
+            <p class="journey-line">{j.line}</p>
+          </li>
+        ))}
+      </ol>
     </div>
   </div>
 </section>
 
 <style>
+  .section-head {
+    margin-bottom: var(--space-lg);
+  }
+
+  .section-head .section-title {
+    margin-bottom: 0;
+  }
+
+  /* Lead + ficha */
+  .about-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: start;
+    margin-bottom: var(--space-xl);
+  }
+
+  .about-lead {
+    font-size: clamp(1.375rem, 2.6vw, 1.875rem);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+    max-width: 34ch;
+    text-wrap: balance;
+    margin-bottom: var(--space-md);
+  }
+
   .about-body {
     font-size: var(--text-lg);
     line-height: var(--lh-body);
+    color: var(--color-text-muted);
+    max-width: 62ch;
+  }
+
+  .facts {
+    padding: var(--space-lg);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .facts-title {
+    margin-bottom: var(--space-md);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .facts-list {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fact {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-md);
+    padding-block: 12px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .fact:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .fact:last-child {
+    padding-bottom: 0;
+  }
+
+  .fact dt {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .fact dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
     color: var(--color-text);
-    max-width: 65ch;
+    text-align: right;
+  }
+
+  /* Puntos fuertes */
+  .strengths {
+    list-style: none;
+    margin: 0 0 var(--space-xl);
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-md);
+  }
+
+  .strengths > li {
+    display: flex;
+  }
+
+  .strength-card {
+    flex: 1;
+    padding: var(--space-lg);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .strength-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: var(--space-md);
+    border-radius: var(--radius-md);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+  }
+
+  .strength-title {
+    margin-bottom: var(--space-sm);
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+  }
+
+  .strength-desc {
+    font-size: var(--text-sm);
+    line-height: 1.65;
+    color: var(--color-text-muted);
+  }
+
+  /* Línea de recorrido */
+  .journey-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-xl);
+  }
+
+  .journey-title {
+    font-size: var(--text-xl);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+  }
+
+  .journey {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .journey-item {
+    position: relative;
+    padding-left: 30px;
+    padding-bottom: var(--space-lg);
+  }
+
+  .journey-item:last-child {
+    padding-bottom: 0;
+  }
+
+  .journey-item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 12px;
+    height: 100%;
+    width: 2px;
+    background: var(--color-border);
+  }
+
+  .journey-marker {
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--color-accent);
+    background: var(--color-bg-alt);
+  }
+
+  .journey-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-md);
+  }
+
+  .journey-company {
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+  }
+
+  .journey-period {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .journey-line {
+    margin-top: 2px;
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 1023px) {
+    .strengths {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 859px) {
+    .about-top,
+    .journey-wrap {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+  }
+
+  @media (max-width: 559px) {
+    .strengths {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>
