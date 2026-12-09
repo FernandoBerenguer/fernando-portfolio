@@ -13,6 +13,10 @@ export const ui = {
     'nav.menuClose':  'Cerrar menú',
     'nav.skip':       'Saltar al contenido',
 
+    'meta.title':       'Fernando Berenguer — Senior Backend Developer (.NET, Azure)',
+    'meta.description': 'Portafolio de Fernando Berenguer, Senior Backend Developer. Desarrollo en .NET desde 2018: microservicios, CQRS y arquitectura distribuida sobre Azure.',
+    'meta.imageAlt':    'Fernando Berenguer, Senior Backend Developer .NET. Microservicios, Azure, Clean Architecture.',
+
     'toggle.toLight': 'Cambiar a tema claro',
     'toggle.toDark':  'Cambiar a tema oscuro',
 
@@ -28,7 +32,7 @@ export const ui = {
     'hero.roles.4': 'CQRS',
     'hero.roles.5': 'Análisis y discovery',
     'hero.roles.6': 'IA aplicada (MCP)',
-    'hero.facts':   'Datos rápidos',
+    'hero.facts':   'Resumen de trayectoria',
     'hero.stat.since':  'Desarrollando en .NET desde',
     'hero.stat.stages': 'etapas profesionales',
     'hero.ribbon':  'Tecnologías principales',
@@ -93,6 +97,7 @@ export const ui = {
     'footer.sections': 'Secciones',
     'footer.more':     'Más',
     'footer.top':      'Volver arriba',
+    'footer.lang':     'Idioma (pie de página)',
 
     'timeline.present': 'Actualidad',
   },
@@ -105,6 +110,10 @@ export const ui = {
     'nav.menuOpen':   'Open menu',
     'nav.menuClose':  'Close menu',
     'nav.skip':       'Skip to content',
+
+    'meta.title':       'Fernando Berenguer — Senior Backend Developer (.NET, Azure)',
+    'meta.description': 'Portfolio of Fernando Berenguer, Senior Backend Developer. Building with .NET since 2018: microservices, CQRS and distributed architecture on Azure.',
+    'meta.imageAlt':    'Fernando Berenguer, Senior Backend Developer .NET. Microservices, Azure, Clean Architecture.',
 
     'toggle.toLight': 'Switch to light theme',
     'toggle.toDark':  'Switch to dark theme',
@@ -121,7 +130,7 @@ export const ui = {
     'hero.roles.4': 'CQRS',
     'hero.roles.5': 'Analysis and discovery',
     'hero.roles.6': 'Applied AI (MCP)',
-    'hero.facts':   'Quick facts',
+    'hero.facts':   'Career summary',
     'hero.stat.since':  'Building in .NET since',
     'hero.stat.stages': 'professional stages',
     'hero.ribbon':  'Main technologies',
@@ -186,6 +195,7 @@ export const ui = {
     'footer.sections': 'Sections',
     'footer.more':     'More',
     'footer.top':      'Back to top',
+    'footer.lang':     'Language (footer)',
 
     'timeline.present': 'Present',
   },

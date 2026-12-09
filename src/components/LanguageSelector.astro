@@ -6,14 +6,16 @@ import { useTranslations } from '../i18n/utils';
 interface Props {
   locale: Locale;
   alternateUrl: string;
+  /** Nombre accesible del landmark; debe ser único si el selector aparece más de una vez. */
+  label?: string;
 }
 
-const { locale, alternateUrl } = Astro.props;
+const { locale, alternateUrl, label = 'Language / Idioma' } = Astro.props;
 const t = useTranslations(locale);
 const alternateLocale: Locale = locale === 'es' ? 'en' : 'es';
 ---
 
-<nav class="language-selector" aria-label="Language / Idioma">
+<nav class="language-selector" aria-label={label}>
   <a href={Astro.url.pathname} aria-current="true" hreflang={locale}>
     {languages[locale]}
   </a>

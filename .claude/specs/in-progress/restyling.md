@@ -19,11 +19,13 @@ Fuente de verdad: `RESTYLING.md` (raíz del repo). Esta spec solo registra el es
 - [x] Fase 4: sobre mí
 - [x] Fase 5: experiencia con pestañas
 - [x] Fase 6: stack, contacto y footer
-- [ ] Fase 7: efectos y view transitions — pendiente de build y commit
-- [ ] Fase 8: SEO, accesibilidad y QA
+- [x] Fase 7: efectos y view transitions
+- [ ] Fase 8: SEO, accesibilidad y QA — pendiente de build y commit
 
 ## Pendientes abiertos
 
 - Datos de experiencia centralizados en `src/content/experience.ts` (ES/EN). Los TODO de RESTYLING.md 8.3 están como comentarios en la entrada de Conversia.
-- Open Graph y `description`: no existen en `Base.astro`; se crean en la Fase 8.
+- Fase 8 hecha en código (description, canonical, hreflang + x-default, Open Graph/Twitter, theme-color claro/oscuro, JSON-LD Person). Falta verificar con `npm run build`, `npx astro check` y Lighthouse móvil.
+- Kicker de Contacto ("Hablemos" / "Let's talk"): decidir si se cambia a un tono más neutro.
+- Restos de plantilla sin usar (candidatos a borrar): `src/components/Welcome.astro`, `src/layouts/Layout.astro`, `src/layouts/head-snippet.html`, `src/assets/astro.svg`, `src/assets/background.svg`.
 - Ubicación (Sevilla), cargo y fecha en Conversia: TODO hasta confirmar (ver RESTYLING.md 8.3).

@@ -193,7 +193,13 @@ const t = useTranslations(locale);
     };
     const isOpen = () => header.hasAttribute('data-menu-open');
 
-    const onButtonClick = () => setOpen(!isOpen());
+    const onButtonClick = (e: MouseEvent) => {
+      const open = !isOpen();
+      setOpen(open);
+      // El menú va antes que el botón en el DOM: con teclado (detail === 0) se lleva
+      // el foco al primer enlace para que el Tab siguiente recorra el menú.
+      if (open && e.detail === 0) nav?.querySelector<HTMLAnchorElement>('a')?.focus();
+    };
     const onKeydown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen()) {
         setOpen(false);
